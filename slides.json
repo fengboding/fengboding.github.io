@@ -1,9 +1,9 @@
 {
   "labels": { "zh-CN": "中文", "en-US": "English", "ko-KR": "한국어", "ja-JP": "日本語" },
   "slides": [
-    { "url": "/cleanresume/", "color": "#6d28d9" },
-    { "url": "/devtools/", "color": "#0e7490" },
-    { "url": "/blog/", "color": "#b45309" }
+    { "url": "/CleanResume/", "color": "#6d28d9" },
+    { "url": "/DevToolsHub/", "color": "#0e7490" },
+    { "url": "/Blog/", "color": "#b45309" }
   ],
   "data": {
     "zh-CN": { "title": "导航", "cta": "探索", "items": [
