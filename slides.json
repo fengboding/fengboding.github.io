@@ -1,0 +1,30 @@
+{
+  "labels": { "zh-CN": "中文", "en-US": "English", "ko-KR": "한국어", "ja-JP": "日本語" },
+  "slides": [
+    { "url": "/cleanresume/", "color": "#6d28d9" },
+    { "url": "/devtools/", "color": "#0e7490" },
+    { "url": "/blog/", "color": "#b45309" }
+  ],
+  "data": {
+    "zh-CN": { "title": "导航", "cta": "探索", "items": [
+      { "t": "简历工具", "d": "支持自定义模板和多种导出格式的简历工具。", "tech": [] },
+      { "t": "开发工具", "d": "一套实用的开发者工具。", "tech": [] },
+      { "t": "博客", "d": "简洁的开发者博客，支持 MDX 和语法高亮。", "tech": [] }
+    ] },
+    "en-US": { "title": "Navigation", "cta": "Explore", "items": [
+      { "t": "ResumeTool", "d": "A resume builder with custom templates and multiple export formats.", "tech": [] },
+      { "t": "DevTools", "d": "A collection of practical developer tools.", "tech": [] },
+      { "t": "Blog", "d": "A clean developer blog with MDX and syntax highlighting.", "tech": [] }
+    ] },
+    "ko-KR": { "title": "내비게이션", "cta": "탐험", "items": [
+      { "t": "이력서 도구", "d": "커스텀 템플릿과 다양한 내보내기 형식을 지원하는 이력서 빌더.", "tech": [] },
+      { "t": "개발자도구", "d": "실용적인 개발자 도구 모음.", "tech": [] },
+      { "t": "블로그", "d": "MDX와 구문 강조를 지원하는 개발자 블로그.", "tech": [] }
+    ] },
+    "ja-JP": { "title": "ナビゲーション", "cta": "発見", "items": [
+      { "t": "履歴書ツール", "d": "カスタムテンプレートと複数のエクスポート形式をサポートする履歴書ビルダー。", "tech": [] },
+      { "t": "開発ツール", "d": "実用的な開発者ツールのコレクション。", "tech": [] },
+      { "t": "ブログ", "d": "MDXとシンタックスハイライトに対応した開発者ブログ。", "tech": [] }
+    ] }
+  }
+}

@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title id="pageTitle">Navigation</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;overflow:hidden;background:#000;color:#fff}
+
+.scene{
+  position:relative;width:100%;height:100vh;height:100dvh;
+  perspective:1200px;
+  display:flex;align-items:center;justify-content:center;
+  background:#000;overflow:hidden;
+}
+
+/* ===== 3D CARD STACK ===== */
+.cards{
+  position:relative;
+  width:clamp(300px,38vw,440px);height:clamp(400px,50vw,560px);
+  transform-style:preserve-3d;
+  transition:transform 0.8s cubic-bezier(0.4,0,0.2,1);
+}
+
+.card{
+  position:absolute;inset:0;
+  border-radius:20px;overflow:hidden;
+  cursor:pointer;
+  transition:all 0.8s cubic-bezier(0.4,0,0.2,1);
+  backface-visibility:hidden;
+}
+
+.card::before{
+  content:'';position:absolute;inset:0;border-radius:20px;
+  border:1px solid rgba(255,255,255,0.06);
+  pointer-events:none;z-index:5;
+}
+
+.card .card-noise{
+  position:absolute;inset:0;border-radius:20px;opacity:0.35;z-index:1;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events:none;
+}
+
+.card .card-gradient{
+  position:absolute;inset:0;border-radius:20px;z-index:0;
+}
+
+.card .card-shape{
+  position:absolute;border-radius:50%;pointer-events:none;z-index:0;
+}
+
+/* ===== ORB VISUALIZATION ===== */
+.card .orb{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-55%);
+  width:clamp(120px,18vw,200px);height:clamp(120px,18vw,200px);
+  border-radius:50%;z-index:2;
+}
+
+.card .ring{
+  position:absolute;inset:0;border-radius:50%;
+  border:1px solid rgba(255,255,255,0.06);
+  opacity:0;transform:scale(0.8);
+  transition:opacity 0.8s cubic-bezier(0.22,1,0.36,1) 0.4s,transform 0.8s cubic-bezier(0.22,1,0.36,1) 0.4s;
+}
+.card.active .ring{opacity:1;transform:scale(1)}
+.card .ring:nth-child(2){inset:12%;border-style:dashed;animation:spin 28s linear infinite reverse}
+.card .ring:nth-child(3){inset:24%;animation:spin 20s linear infinite}
+
+.card .core{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:8px;height:8px;border-radius:50%;z-index:2;
+  opacity:0;transition:opacity 0.6s ease 0.6s;
+}
+.card.active .core{opacity:1}
+.card .core::after{
+  content:'';position:absolute;inset:-8px;border-radius:50%;border:1px solid;opacity:0.15;
+  animation:pulse 3s ease-in-out infinite;
+}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:0.15}50%{transform:scale(1.3);opacity:0}}
+
+/* ===== CARD CONTENT ===== */
+.card .card-inner{
+  position:absolute;inset:0;z-index:4;
+  display:flex;flex-direction:column;justify-content:flex-end;
+  padding:clamp(1.5rem,3vw,2rem);
+}
+
+.card .card-index{
+  position:absolute;top:clamp(1.2rem,2.5vw,1.8rem);left:clamp(1.5rem,3vw,2rem);
+  font-size:0.55rem;font-weight:500;letter-spacing:0.25em;text-transform:uppercase;
+  z-index:5;
+}
+.card .card-tag{
+  display:inline-flex;align-items:center;gap:0.4rem;width:fit-content;
+  font-size:0.5rem;font-weight:600;letter-spacing:0.2em;text-transform:uppercase;
+}
+.card .card-tag .line{display:block;width:12px;height:1px;background:currentColor;margin-right:0.3rem}
+.card .card-inner h2{
+  font-size:clamp(1.2rem,2.5vw,1.8rem);line-height:1.25;font-weight:800;
+  color:#fff;margin:0.6rem 0 0;
+}
+.card .card-desc{
+  font-size:clamp(0.7rem,1.2vw,0.8rem);line-height:1.6;
+  color:rgba(255,255,255,0.75);margin:0.5rem 0 0;
+}
+.card .card-tags{
+  display:flex;flex-wrap:wrap;gap:0.35rem;margin-top:0.6rem;
+}
+.card .card-tags span{
+  font-size:0.45rem;padding:0.12rem 0.4rem;
+  border:1px solid rgba(255,255,255,0.08);border-radius:999px;
+  opacity:0.25;font-weight:500;letter-spacing:0.05em;
+}
+.card .card-btn{
+  display:inline-flex;align-items:center;gap:0.4rem;width:fit-content;
+  margin-top:0.8rem;padding:0.5rem 1.2rem;
+  text-decoration:none;font-size:0.7rem;font-weight:700;letter-spacing:0.03em;
+  color:#fff;background:rgba(255,255,255,0.12);
+  border:1px solid rgba(255,255,255,0.2);border-radius:999px;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+}
+.card .card-btn:hover{background:rgba(255,255,255,0.22);border-color:rgba(255,255,255,0.35);gap:0.6rem}
+.card .card-btn svg{width:10px;height:10px;transition:transform 0.3s ease}
+.card .card-btn:hover svg{transform:translateX(2px)}
+
+.card .reveal-item{
+  opacity:0;transform:translateY(12px);
+  transition:opacity 0.5s ease,transform 0.5s ease;
+}
+.card.active .reveal-item.revealed{opacity:1;transform:translateY(0)}
+
+.card .card-top{
+  position:absolute;top:clamp(1.2rem,2.5vw,1.8rem);right:clamp(1.2rem,2.5vw,1.8rem);
+  z-index:5;
+}
+.card .card-top .ring-btn{
+  width:32px;height:32px;border-radius:50%;
+  border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.02);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;
+  opacity:0;transform:scale(0.8);
+  transition:opacity 0.5s ease 0.2s,transform 0.5s ease 0.2s,border-color 0.3s ease,background 0.3s ease;
+}
+.card.active .card-top .ring-btn{opacity:1;transform:scale(1)}
+.card .card-top .ring-btn:hover{border-color:rgba(255,255,255,0.2);background:rgba(255,255,255,0.06)}
+.card .card-top .ring-btn svg{width:12px;height:12px;opacity:0.3}
+
+/* ===== NAVIGATION ===== */
+.nav{
+  position:absolute;bottom:clamp(1.5rem,3vh,2rem);left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:1rem;z-index:20;
+}
+
+.nav .arr{
+  width:clamp(28px,3vw,34px);height:clamp(28px,3vw,34px);border-radius:50%;
+  border:1px solid rgba(255,255,255,0.06);background:rgba(255,255,255,0.02);
+  color:rgba(255,255,255,0.15);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all 0.3s ease;backdrop-filter:blur(8px);
+}
+.nav .arr:hover{background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.15);color:#fff}
+.nav .arr svg{width:12px;height:12px}
+
+.nav .dots{display:flex;gap:0.3rem}
+.nav .dot{
+  width:6px;height:6px;border-radius:50%;border:none;cursor:pointer;
+  background:rgba(255,255,255,0.08);
+  transition:all 0.5s cubic-bezier(0.34,1.56,0.64,1);
+}
+.nav .dot.active{width:20px;border-radius:3px}
+
+/* ===== COUNTER ===== */
+.counter{
+  position:absolute;bottom:clamp(1.5rem,3vh,2rem);left:clamp(1.5rem,3vw,2rem);
+  font-size:clamp(0.5rem,0.6vw,0.6rem);font-weight:500;letter-spacing:0.2em;z-index:20;
+}
+
+/* ===== PROGRESS ===== */
+.progress{
+  position:absolute;top:0;left:0;right:0;height:2px;
+  background:rgba(255,255,255,0.04);z-index:30;
+}
+.progress .bar{height:100%;transition:width 0.3s ease}
+
+/* ===== SIDE LABEL ===== */
+.side-label{
+  position:absolute;top:50%;right:clamp(1.5rem,3vw,2.5rem);
+  transform:translateY(-50%) rotate(90deg);
+  font-size:0.5rem;letter-spacing:0.35em;text-transform:uppercase;
+  color:rgba(255,255,255,0.04);font-weight:500;z-index:5;
+}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:640px){
+  .cards{width:280px;height:380px}
+  .card .card-inner{padding:1.2rem}
+  .card h2{font-size:1.3rem}
+  .card .card-index{top:1rem;left:1.2rem;font-size:0.5rem}
+  .card .card-top{top:1rem;right:1.2rem}
+  .card .card-top .ring-btn{width:28px;height:28px}
+  .card .card-tags span{font-size:0.4rem}
+  .card .card-btn{font-size:0.6rem;padding:0.4rem 0.8rem}
+  .side-label{display:none}
+  .nav{gap:0.75rem}
+  .nav .arr{width:26px;height:26px}
+  .nav .dot{width:5px;height:5px}
+  .nav .dot.active{width:16px}
+  .counter{font-size:0.45rem}
+}
+
+@media(min-width:641px) and (max-width:1024px){
+  .cards{width:360px;height:480px}
+}
+
+@media(max-height:600px) and (orientation:landscape){
+  .cards{width:260px;height:340px}
+  .card .card-inner{padding:1rem}
+  .card h2{font-size:1.1rem}
+  .card .orb{width:100px;height:100px}
+  .nav{bottom:0.75rem}
+  .counter{bottom:0.75rem}
+  .side-label{display:none}
+}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important}
+}
+
+:focus-visible{outline:2px solid rgba(255,255,255,0.4);outline-offset:2px}
+
+.lang-bar{
+  position:absolute;top:clamp(0.75rem,1.5vh,1.25rem);right:clamp(1rem,2vw,2rem);
+  display:flex;gap:0.2rem;z-index:30;
+  background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);
+  border-radius:999px;padding:2px;
+}
+.lang-bar button{
+  border:none;cursor:pointer;font-size:0.55rem;font-weight:600;letter-spacing:0.1em;
+  padding:0.3rem 0.6rem;border-radius:999px;color:rgba(255,255,255,0.3);
+  background:transparent;transition:all 0.3s ease;
+}
+.lang-bar button:hover{color:rgba(255,255,255,0.6)}
+.lang-bar button.active{background:rgba(255,255,255,0.1);color:#fff}
+</style>
+</head>
+<body>
+
+<div class="scene">
+  <div class="progress"><div class="bar" id="progressBar"></div></div>
+  <div class="cards" id="cards"></div>
+  <div class="side-label" id="sideLabel">Navigation</div>
+  <div class="nav" id="nav"></div>
+  <div class="counter" id="counter"></div>
+</div>
+
+<script>
+const i18n = {
+  locales: [],
+  labels: {},
+  data: {},
+  current: 'zh-CN',
+  get(key) { return this.data[this.current][key]; },
+  slides() { return this.data[this.current].slides; },
+  set(code) {
+    if (code === this.current || !this.locales.includes(code)) return false;
+    this.current = code;
+    document.documentElement.lang = code;
+    document.getElementById('pageTitle').textContent = this.get('title');
+    return true;
+  }
+};
+
+const cardsEl = document.getElementById('cards');
+const navEl = document.getElementById('nav');
+const counterEl = document.getElementById('counter');
+const progressBar = document.getElementById('progressBar');
+
+let cur = 0, busy = false, timer;
+
+const arrowSvg = '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>';
+const linkSvg = '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>';
+const leftSvg = '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>';
+const rightSvg = '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>';
+
+function buildAll(){
+  cardsEl.innerHTML='';
+  navEl.innerHTML='';
+  const data=i18n.slides();
+
+  data.forEach((d,i)=>{
+    const c=document.createElement('div');
+    c.className='card';
+    c.style.background=d.color;
+    c.dataset.index=i;
+    c.innerHTML=`
+      <div class="card-noise"></div>
+      <div class="card-gradient" style="background:linear-gradient(180deg,${d.color} 0%,${d.color}cc 40%,${d.color}88 100%)"></div>
+      <div class="card-shape" style="width:200px;height:200px;background:rgba(255,255,255,0.06);top:-40px;right:-40px"></div>
+      <div class="card-shape" style="width:120px;height:120px;background:rgba(0,0,0,0.15);bottom:40%;left:-30px"></div>
+      <div class="orb">
+        <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+        <div class="core" style="background:${d.color};box-shadow:0 0 20px ${d.color}4d"></div>
+      </div>
+      <div class="card-inner">
+        <div class="card-index reveal-item">${String(i+1).padStart(2,'0')} / ${String(data.length).padStart(2,'0')}</div>
+        <div class="card-tag reveal-item" style="color:${d.color}"><span class="line"></span>${(i+1).toString().padStart(2,'0')}</div>
+        <h2 class="reveal-item">${d.t}</h2>
+        <p class="card-desc reveal-item">${d.d}</p>
+        <div class="card-tags reveal-item">${d.tech.map(x=>'<span>'+x+'</span>').join('')}</div>
+        <a href="${d.url}" target="_blank" class="card-btn reveal-item"><span>${i18n.get('cta')}</span>${linkSvg}</a>
+      </div>
+      <div class="card-top"><div class="ring-btn" data-ring="${i}">${arrowSvg}</div></div>
+    `;
+    cardsEl.appendChild(c);
+  });
+
+  const prev=document.createElement('button');
+  prev.className='arr';prev.id='prevArr';prev.innerHTML=leftSvg;prev.setAttribute('aria-label','Previous');
+  navEl.appendChild(prev);
+
+  data.forEach((_,i)=>{
+    const b=document.createElement('button');
+    b.className='dot'+(i===cur?' active':'');
+    b.style.background=i===cur?data[i].color:'rgba(255,255,255,0.08)';
+    b.setAttribute('aria-label','Project '+(i+1));
+    b.addEventListener('click',()=>goTo(i));
+    navEl.appendChild(b);
+  });
+
+  const next=document.createElement('button');
+  next.className='arr';next.id='nextArr';next.innerHTML=rightSvg;next.setAttribute('aria-label','Next');
+  navEl.appendChild(next);
+
+  let langBar=document.getElementById('langBar');
+  if(!langBar){
+    langBar=document.createElement('div');langBar.className='lang-bar';langBar.id='langBar';
+    document.querySelector('.scene').appendChild(langBar);
+  }
+  langBar.innerHTML='';
+  i18n.locales.forEach(code=>{
+    const b=document.createElement('button');b.className=code===i18n.current?'active':'';
+    b.textContent=i18n.labels[code];b.onclick=()=>setLang(code);langBar.appendChild(b);
+  });
+
+  document.getElementById('sideLabel').textContent = i18n.get('title');
+
+  bindEvents();
+  render();
+}
+
+function setLang(code){
+  if(!i18n.set(code))return;
+  cur=0;buildAll();
+}
+
+function render(){
+  const allCards=cardsEl.querySelectorAll('.card');
+  const dots=navEl.querySelectorAll('.dot');
+  const data=i18n.slides();
+  const TOTAL=data.length;
+  const staggers=[0.1,0.18,0.26,0.34,0.42,0.5];
+
+  if(window._staggerTimers) window._staggerTimers.forEach(clearTimeout);
+  window._staggerTimers=[];
+
+  allCards.forEach((c,i)=>{
+    const diff=i-cur;
+    let z,tx,ty,rot,scale,blur,opacity;
+
+    if(diff===0){
+      z=100;tx=0;ty=0;rot=0;scale=1;blur=0;opacity=1;
+    }else if(diff===1||diff===-(TOTAL-1)){
+      z=50;tx=50;ty=15;rot=5;scale=0.88;blur=3;opacity=0.5;
+    }else if(diff===-1||diff===(TOTAL-1)){
+      z=50;tx=-50;ty=15;rot=-5;scale=0.88;blur=3;opacity=0.5;
+    }else if(diff===2||diff===-(TOTAL-2)){
+      z=10;tx=90;ty=40;rot=8;scale=0.76;blur=6;opacity=0.2;
+    }else{
+      z=-30;tx=-90;ty=40;rot=-8;scale=0.76;blur=6;opacity=0.2;
+    }
+
+    c.style.transform=`translateX(${tx}px) translateY(${ty}px) translateZ(${z}px) rotateZ(${rot}deg) scale(${scale})`;
+    c.style.filter=`blur(${blur}px)`;
+    c.style.opacity=opacity;
+    c.style.zIndex=z;
+    c.style.pointerEvents=diff===0?'auto':'none';
+
+    const items=c.querySelectorAll('.reveal-item');
+    if(diff===0){
+      c.classList.add('active');
+      items.forEach((el,j)=>{
+        const t=setTimeout(()=>el.classList.add('revealed'),staggers[j]*1000);
+        window._staggerTimers.push(t);
+      });
+    }else{
+      c.classList.remove('active');
+      items.forEach(el=>el.classList.remove('revealed'));
+    }
+  });
+
+  dots.forEach((d,i)=>{
+    d.classList.toggle('active',i===cur);
+    d.style.background=i===cur?data[i].color:'rgba(255,255,255,0.08)';
+  });
+
+  counterEl.textContent=(cur+1).toString().padStart(2,'0')+' / '+TOTAL.toString().padStart(2,'0');
+  counterEl.style.color=data[cur].color;
+
+  progressBar.style.width=((cur+1)/TOTAL*100)+'%';
+  progressBar.style.background=data[cur].color;
+}
+
+function goTo(i){
+  if(busy||i===cur)return;
+  busy=true;cur=i;render();
+  setTimeout(()=>busy=false,850);
+  resetTimer();
+}
+
+function next(){goTo((cur+1)%i18n.slides().length)}
+function prev(){goTo((cur-1+i18n.slides().length)%i18n.slides().length)}
+
+function bindEvents(){
+  navEl.addEventListener('click',e=>{
+    if(e.target.closest('#prevArr'))prev();
+    if(e.target.closest('#nextArr'))next();
+  });
+
+  cardsEl.addEventListener('click',e=>{
+    if(e.target.closest('.ring-btn'))next();
+  });
+
+  cardsEl.querySelectorAll('.card').forEach((c,i)=>{
+    c.addEventListener('click',e=>{
+      if(cur!==i){e.preventDefault();e.stopPropagation();goTo(i)}
+    });
+  });
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight')next();
+  if(e.key==='ArrowLeft')prev();
+  if(e.key==='Home'){e.preventDefault();goTo(0)}
+  if(e.key==='End'){e.preventDefault();goTo(i18n.slides().length-1)}
+});
+
+let tx=0;
+document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+document.addEventListener('touchend',e=>{
+  const dx=e.changedTouches[0].clientX-tx;
+  if(Math.abs(dx)>50){dx<0?next():prev()}
+},{passive:true});
+
+function resetTimer(){clearInterval(timer);timer=setInterval(next,5000)}
+
+fetch('slides.json').then(r=>r.json()).then(d=>{
+  const locales=Object.keys(d.data);
+  const data={};
+  locales.forEach(code=>{
+    const loc=d.data[code];
+    data[code]={title:loc.title,cta:loc.cta,slides:loc.items.map((item,i)=>({...item,...d.slides[i]}))};
+  });
+  Object.assign(i18n,{locales,labels:d.labels,data});
+  const lang=navigator.language||'zh-CN';
+  const detected=i18n.locales.find(l=>l===lang||l.startsWith(lang.split('-')[0]));
+  if(detected&&detected!==i18n.current)i18n.current=detected;
+  document.getElementById('sideLabel').textContent = i18n.get('title');
+  document.getElementById('pageTitle').textContent = i18n.get('title');
+  buildAll();
+  resetTimer();
+});
+</script>
+</body>
+</html>
